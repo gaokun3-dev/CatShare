@@ -2,19 +2,25 @@ package moe.reimu.catshare
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
+import android.provider.Settings
 import androidx.core.content.edit
 
 class AppSettings(private val context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("app", Context.MODE_PRIVATE)
 
+    /** The name set in CatShare, or the system's device name until one is set. */
     var deviceName: String
-        get() = prefs.getString(
-            "deviceName",
-            context.getString(R.string.device_name_default_value)
-        )!!
+        get() = prefs.getString("deviceName", null) ?: systemDeviceName()
         set(value) {
             prefs.edit { putString("deviceName", value) }
         }
+
+    private fun systemDeviceName(): String =
+        Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
+            ?.takeIf { it.isNotBlank() }
+            ?: Build.MODEL?.takeIf { it.isNotBlank() }
+            ?: context.getString(R.string.device_name_default_value)
 
     var manualMacAddress: String
         get() = prefs.getString("manualMacAddress", "")?.takeIf { it.isNotBlank() } ?: ""

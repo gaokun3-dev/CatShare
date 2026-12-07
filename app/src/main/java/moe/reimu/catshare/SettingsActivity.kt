@@ -88,7 +88,9 @@ fun SettingsActivityContent() {
             actions = {
                 IconButton(onClick = {
                     val nameValue = deviceNameValue
-                    if (nameValue.isNotBlank()) {
+                    // An unchanged name is not stored, so that it keeps following the
+                    // system's device name until the user sets one.
+                    if (nameValue.isNotBlank() && nameValue != settings.deviceName) {
                         settings.deviceName = nameValue
                     }
 
